@@ -27,7 +27,6 @@ public class EvaluacionController {
         this.usuarioRepo = usuarioRepo;
     }
 
-    // Estudiante: Registrar audio/lectura vista (+40% avance)
     @PostMapping("/lectura")
     public ResponseEntity<?> marcarContenidoVisto(@RequestParam Integer estudianteId, @RequestParam Integer unidadId) {
         ProgresoLectura progreso = progresoRepo.findByEstudianteIdAndUnidadId(estudianteId, unidadId)
@@ -37,7 +36,6 @@ public class EvaluacionController {
         return ResponseEntity.ok(Map.of("mensaje", "Progreso de lectura registrado"));
     }
 
-    // Estudiante: Obtener avance e historial de intentos de una unidad
     @GetMapping("/avance")
     public ResponseEntity<?> obtenerAvance(@RequestParam Integer estudianteId, @RequestParam Integer unidadId) {
         boolean visto = progresoRepo.findByEstudianteIdAndUnidadId(estudianteId, unidadId)
@@ -55,7 +53,6 @@ public class EvaluacionController {
         ));
     }
 
-    // Estudiante: Enviar respuestas de prueba y generar Informe Pedagógico
     @PostMapping("/enviar")
     public ResponseEntity<?> enviarEvaluacion(
             @RequestParam Integer estudianteId,
@@ -83,7 +80,6 @@ public class EvaluacionController {
         );
         intentoRepo.save(nuevoIntento);
 
-        // Generar informe pedagógico para el docente de esa asignatura
         Usuario estudiante = usuarioRepo.findById(estudianteId).orElseThrow();
         String oaCod = unidad.getObjetivos().isEmpty() ? "N/A" : unidad.getObjetivos().get(0).getId();
 

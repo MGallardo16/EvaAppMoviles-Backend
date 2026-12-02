@@ -21,13 +21,11 @@ public class InformeController {
         this.informeRepo = informeRepo;
     }
 
-    // Docente: Consultar informes por asignatura
     @GetMapping("/asignatura/{asignatura}")
     public List<InformePedagogico> listarPorAsignatura(@PathVariable Asignatura asignatura) {
         return informeRepo.findByAsignatura(asignatura);
     }
 
-    // Docente: Validar informe pedagógico
     @PatchMapping("/{id}/validar")
     public ResponseEntity<InformePedagogico> validarInforme(@PathVariable Integer id) {
         return informeRepo.findById(id).map(inf -> {
@@ -36,7 +34,6 @@ public class InformeController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    // Docente: Descargar informe pedagógico como archivo de reporte
     @GetMapping("/{id}/descargar")
     public ResponseEntity<byte[]> descargarInforme(@PathVariable Integer id) {
         return informeRepo.findById(id).map(inf -> {

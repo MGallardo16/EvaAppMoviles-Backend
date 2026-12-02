@@ -23,12 +23,15 @@ public class UnidadDidactica {
     private String explicacionContenido;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EstadoUnidad estado = EstadoUnidad.EN_REVISION;
 
-    // Para cumplir con la función estilo Blackboard AVA (ocultar/mostrar contenido al estudiante)
-    private Boolean visible = true;
+    @Column(nullable = false)
+    private Boolean visible = false;
 
-    // Configurable por el Docente (1 a 5 intentos)
+    @Column(length = 500)
+    private String motivoRechazo;
+
     private Integer maxIntentos = 2;
 
     @OneToMany(mappedBy = "unidad", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
@@ -52,10 +55,24 @@ public class UnidadDidactica {
     public void setExplicacionContenido(String explicacionContenido) { this.explicacionContenido = explicacionContenido; }
 
     public EstadoUnidad getEstado() { return estado; }
-    public void setEstado(EstadoUnidad estado) { this.estado = estado; }
+    public void setEstado(EstadoUnidad estado) {
+        this.estado = estado;
+        if (estado != EstadoUnidad.APROBADA) {
+            this.visible = false;
+        }
+    }
 
     public Boolean getVisible() { return visible; }
-    public void setVisible(Boolean visible) { this.visible = visible; }
+    public void setVisible(Boolean visible) {
+        if (Boolean.TRUE.equals(visible) && this.estado != EstadoUnidad.APROBADA) {
+            this.visible = false;
+        } else {
+            this.visible = visible;
+        }
+    }
+
+    public String getMotivoRechazo() { return motivoRechazo; }
+    public void setMotivoRechazo(String motivoRechazo) { this.motivoRechazo = motivoRechazo; }
 
     public Integer getMaxIntentos() { return maxIntentos; }
     public void setMaxIntentos(Integer maxIntentos) { this.maxIntentos = maxIntentos; }
