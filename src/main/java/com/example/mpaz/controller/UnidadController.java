@@ -2,6 +2,8 @@ package com.example.mpaz.controller;
 
 import com.example.mpaz.model.Asignatura;
 import com.example.mpaz.model.EstadoUnidad;
+import com.example.mpaz.model.MaterialOA;
+import com.example.mpaz.model.ObjetivoAprendizaje;
 import com.example.mpaz.model.UnidadDidactica;
 import com.example.mpaz.repository.UnidadRepository;
 import org.springframework.http.ResponseEntity;
@@ -75,14 +77,16 @@ public class UnidadController {
             @PathVariable Integer id,
             @RequestParam EstadoUnidad estado,
             @RequestParam(required = false) String motivo) {
-        return unidadRepo.findById(id).map(u -> {
-            u.setEstado(estado);
+
+        return unidadRepo.findById(id).map(unidad -> {
+            unidad.setEstado(estado);
             if (estado == EstadoUnidad.RECHAZADA) {
-                u.setMotivoRechazo(motivo);
-            } else {
-                u.setMotivoRechazo(null);
+                unidad.setVisible(false);
+                unidad.setMotivoRechazo(motivo);
+            } else if (estado == EstadoUnidad.APROBADA) {
+                unidad.setMotivoRechazo(null);
             }
-            return ResponseEntity.ok(unidadRepo.save(u));
+            return ResponseEntity.ok(unidadRepo.save(unidad));
         }).orElse(ResponseEntity.notFound().build());
     }
 
@@ -107,4 +111,37 @@ public class UnidadController {
             return ResponseEntity.ok(unidadRepo.save(u));
         }).orElse(ResponseEntity.notFound().build());
     }
+
+    @PostMapping("/{id}/objetivos")
+    public ResponseEntity<UnidadDidactica> agregarObjetivo(
+            @PathVariable Integer id,
+            @RequestBody ObjetivoAprendizaje nuevoOa) {
+        return unidadRepo.findById(id).map(u -> {
+            nuevoOa.setUnidad(u);
+            if (nuevoOa.getMateriales() != null) {
+                nuevoOa.getMateriales().forEach(m -> m.setObjetivo(nuevoOa));
+            }
+            u.getObjetivos().add(nuevoOa);
+            return ResponseEntity.ok(unidadRepo.saveAndFlush(u));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{unidadId}/objetivos/{oaIdDb}/materiales")
+    public ResponseEntity<UnidadDidactica> agregarMaterialAOA(
+            @PathVariable Integer unidadId,
+            @PathVariable Integer oaIdDb,
+            @RequestBody MaterialOA material) {
+        return unidadRepo.findById(unidadId).map(u -> {
+            return u.getObjetivos().stream()
+                    .filter(oa -> oa.getIdDb() != null && oa.getIdDb().equals(oaIdDb))
+                    .findFirst()
+                    .map(oa -> {
+                        material.setObjetivo(oa);
+                        oa.getMateriales().add(material);
+                        return ResponseEntity.ok(unidadRepo.saveAndFlush(u));
+                    })
+                    .orElse(ResponseEntity.notFound().build());
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
 }

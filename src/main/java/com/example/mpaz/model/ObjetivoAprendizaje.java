@@ -1,7 +1,8 @@
 package com.example.mpaz.model;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "objetivos_aprendizaje")
@@ -11,7 +12,6 @@ public class ObjetivoAprendizaje {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idDb;
 
-    // Código visual como "OA 03" (mantiene compatibilidad con tu modelo Kotlin)
     private String id;
     private String codigoOficial;
 
@@ -23,6 +23,9 @@ public class ObjetivoAprendizaje {
     @JoinColumn(name = "unidad_id")
     @JsonIgnore
     private UnidadDidactica unidad;
+
+    @OneToMany(mappedBy = "objetivo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<MaterialOA> materiales = new ArrayList<>();
 
     public ObjetivoAprendizaje() {}
 
@@ -50,4 +53,7 @@ public class ObjetivoAprendizaje {
 
     public UnidadDidactica getUnidad() { return unidad; }
     public void setUnidad(UnidadDidactica unidad) { this.unidad = unidad; }
+
+    public List<MaterialOA> getMateriales() { return materiales; }
+    public void setMateriales(List<MaterialOA> materiales) { this.materiales = materiales; }
 }
