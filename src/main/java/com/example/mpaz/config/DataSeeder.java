@@ -27,16 +27,21 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (usuarioRepo.count() == 0) {
-            String pass = passwordEncoder.encode("1234");
+        String pass = passwordEncoder.encode("1234");
 
-            usuarioRepo.save(new Usuario("11111111-1", "Estudiante de Prueba (José Manuel Ignacio Dominíco Hernández Saviola)", pass, RolUsuario.ESTUDIANTE, null));
-            usuarioRepo.save(new Usuario("33333333-3", "Jefatura UTP", pass, RolUsuario.UTP, null));
-            usuarioRepo.save(new Usuario("22222222-2", "Prof. Lenguaje (María)", pass, RolUsuario.DOCENTE, Asignatura.LENGUAJE));
-            usuarioRepo.save(new Usuario("44444444-4", "Prof. Matemática (Carlos)", pass, RolUsuario.DOCENTE, Asignatura.MATEMATICA));
-            usuarioRepo.save(new Usuario("55555555-5", "Prof. Ciencias (Ana)", pass, RolUsuario.DOCENTE, Asignatura.CIENCIAS));
-            usuarioRepo.save(new Usuario("66666666-6", "Prof. Historia (Pedro)", pass, RolUsuario.DOCENTE, Asignatura.HISTORIA));
-        }
+        // Estudiantes (5 en total)
+        crearUsuarioSiNoExiste("11111111-1", "Estudiante de Prueba (José Manuel Ignacio Dominíco Hernández Saviola)", pass, RolUsuario.ESTUDIANTE, null);
+        crearUsuarioSiNoExiste("11111111-2", "Nancy Contreras", pass, RolUsuario.ESTUDIANTE, null);
+        crearUsuarioSiNoExiste("11111111-3", "Rodrigo Escobar", pass, RolUsuario.ESTUDIANTE, null);
+        crearUsuarioSiNoExiste("11111111-4", "Lautaro Paz", pass, RolUsuario.ESTUDIANTE, null);
+        crearUsuarioSiNoExiste("11111111-5", "Valentín Fuentes", pass, RolUsuario.ESTUDIANTE, null);
+
+        // UTP y Docentes
+        crearUsuarioSiNoExiste("33333333-3", "Jefatura UTP", pass, RolUsuario.UTP, null);
+        crearUsuarioSiNoExiste("22222222-2", "Prof. Lenguaje (María)", pass, RolUsuario.DOCENTE, Asignatura.LENGUAJE);
+        crearUsuarioSiNoExiste("44444444-4", "Prof. Matemática (Carlos)", pass, RolUsuario.DOCENTE, Asignatura.MATEMATICA);
+        crearUsuarioSiNoExiste("55555555-5", "Prof. Ciencias (Ana)", pass, RolUsuario.DOCENTE, Asignatura.CIENCIAS);
+        crearUsuarioSiNoExiste("66666666-6", "Prof. Historia (Pedro)", pass, RolUsuario.DOCENTE, Asignatura.HISTORIA);
 
         if (unidadRepo.count() == 0) {
             // 1. Lenguaje
@@ -81,13 +86,19 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         if (informeRepo.count() == 0) {
-            crearInformeDemo("Estudiante 1", Asignatura.LENGUAJE, "Unidad 1: Comprensión de Textos", "OA 03 (Lectura)", 80, 4, 1, "Excelente comprensión global de la idea principal.", "Reforzar deducción de vocabulario.");
-            crearInformeDemo("Estudiante 2", Asignatura.MATEMATICA, "Unidad 1: Problemas con Fracciones", "OA 08 (Números)", 40, 2, 3, "Identifica fracciones simples con apoyo gráfico.", "Suma de fracciones con distinto denominador.");
-            crearInformeDemo("Estudiante 3", Asignatura.CIENCIAS, "Unidad 1: Sistemas del Cuerpo Humano", "OA 05 (Salud)", 90, 5, 0, "Distingue claramente las funciones de los órganos.", "Ninguno por el momento.");
-            crearInformeDemo("Estudiante 4", Asignatura.HISTORIA, "Unidad 1: Democracia y Ciudadanía", "OA 15 (Ciudadanía)", 60, 3, 2, "Reconoce los poderes del Estado.", "Profundizar en deberes y derechos de la ciudadanía.");
+            crearInformeDemo("Nancy Contreras", Asignatura.LENGUAJE, "Unidad 1: Comprensión de Textos", "OA 03 (Lectura)", 80, 4, 1, "Excelente comprensión global de la idea principal.", "Reforzar deducción de vocabulario.");
+            crearInformeDemo("Rodrigo Escobar", Asignatura.MATEMATICA, "Unidad 1: Problemas con Fracciones", "OA 08 (Números)", 40, 2, 3, "Identifica fracciones simples con apoyo gráfico.", "Suma de fracciones con distinto denominador.");
+            crearInformeDemo("Lautaro Paz", Asignatura.CIENCIAS, "Unidad 1: Sistemas del Cuerpo Humano", "OA 05 (Salud)", 90, 5, 0, "Distingue claramente las funciones de los órganos.", "Ninguno por el momento.");
+            crearInformeDemo("Valentín Fuentes", Asignatura.HISTORIA, "Unidad 1: Democracia y Ciudadanía", "OA 15 (Ciudadanía)", 60, 3, 2, "Reconoce los poderes del Estado.", "Profundizar en deberes y derechos de la ciudadanía.");
         }
 
-        System.out.println(">>> Datos iniciales de MPAZ cargados correctamente en H2.");
+        System.out.println(">>> Datos iniciales de MPAZ verificados y cargados correctamente.");
+    }
+
+    private void crearUsuarioSiNoExiste(String rut, String nombre, String passwordEncriptada, RolUsuario rol, Asignatura asignatura) {
+        if (usuarioRepo.findByRut(rut).isEmpty()) {
+            usuarioRepo.save(new Usuario(rut, nombre, passwordEncriptada, rol, asignatura));
+        }
     }
 
     private void crearInformeDemo(String nombre, Asignatura asig, String unidad, String oa, int porc, int corr, int incorr, String fort, String ref) {
